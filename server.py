@@ -310,9 +310,13 @@ async def ue_get_properties(
         object_path: refPath of the object (e.g. "/Game/Maps/Sandbox.Sandbox:PersistentLevel.PlayerStart").
         properties: Optional list of specific property names. Empty/None = all.
     """
-    args: dict[str, Any] = {"instance": {"refPath": object_path}}
-    if properties:
-        args["properties"] = properties
+    args: dict[str, Any] = {
+        "instance": {"refPath": object_path},
+        # The UE backend marks `properties` as required in its input schema.
+        # An empty list means "all properties" (UE ObjectTools convention).
+        # We always send it — omitting it causes a schema-validation error.
+        "properties": properties if properties else [],
+    }
     try:
         result = await backend.call(
             "editor_toolset.toolsets.object.ObjectTools",
